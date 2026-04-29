@@ -1,0 +1,139 @@
+import { useState } from "react";
+
+const MONTHS = [4,5,6,7,8,9,10,11];
+const MONTH_LABEL = {4:"4月",5:"5月",6:"6月",7:"7月",8:"8月",9:"9月",10:"10月",11:"11月"};
+
+const MONTH_ADVICE = {
+  4: "📌 帰宅後はまずアクスタデザイン→じゅんさん下書き→JS勉強の順で。4/28までにえびせん購入、岡山チケットも早めに！",
+  5: "📌 GW明けは清書と入稿が最優先。PCデータ整理も。平日の帰宅後2時間はじゅんさん清書に集中しよう。",
+  6: "📌 じゅんさんセリフ入れで6月を締める。余裕があれば趣味漫画・ローポリも少しずつ始めてOK。",
+  7: "📌 7月は同時進行の山場！✕夢・髙夢どちらも着手。アクスタ試し入稿は7月中に済ませること。",
+  8: "📌 8/1〜2が✕夢展示本番！展示後は髙夢の清書・入稿と色彩検定テキスト購入を。シールプリンターも検討。",
+  9: "📌 岡山旅行（9/19〜23）の前に髙夢梱包・展示準備を完了させる。帰宅後はホロガさん表紙も着手。",
+  10: "📌 色彩検定申込（〜10/1）を絶対忘れずに！ホロガさん表紙納品、たこさん表紙スタート。",
+  11: "📌 たこさん表紙納品→色彩検定3級本番（11/8）！試験1週間前は帰宅後2時間を勉強に全振りしよう。",
+};
+
+const tasks = [
+  {id:1, month:4,deadline:"4/24",  cat:"LIFE",      urgent:true,  label:"👥 友人宅（21:00〜）"},
+  {id:2, month:4,deadline:"4/26",  cat:"LIFE",      urgent:true,  label:"🎵 ザ・おめでたズライブ（18-21時）"},
+  {id:3, month:4,deadline:"4/28",  cat:"LIFE",      urgent:true,  label:"🍤 えびせん購入（平日帰り道で！）"},
+  {id:4, month:4,deadline:"4/30",  cat:"LIFE",      urgent:true,  label:"✈️ 鹿児島行き（19:25発）"},
+  {id:5, month:4,deadline:"4月中", cat:"あだなな",  urgent:true,  label:"🎨 アクスタ デザイン制作"},
+  {id:6, month:4,deadline:"4月中", cat:"じゅんさん",urgent:true,  label:"✏️ じゅんさん下書き（漫画）"},
+  {id:7, month:4,deadline:"早めに",cat:"LIFE",      urgent:true,  label:"🎫 岡山往復チケット購入（9/19-23分）"},
+  {id:8, month:4,deadline:"日々",  cat:"勉強",      urgent:false, label:"💻 JavaScript勉強（帰宅後30分〜）"},
+  {id:10,month:5,deadline:"5/6",   cat:"LIFE",      urgent:true,  label:"✈️ 東京帰り（7:35発）"},
+  {id:11,month:5,deadline:"5月中", cat:"あだなな",  urgent:true,  label:"📦 アクスタ 入稿"},
+  {id:12,month:5,deadline:"5月中", cat:"じゅんさん",urgent:true,  label:"🖊️ じゅんさん清書（漫画）"},
+  {id:13,month:5,deadline:"5月中", cat:"LIFE",      urgent:false, label:"🖥️ PCデータ整理"},
+  {id:14,month:5,deadline:"日々",  cat:"勉強",      urgent:false, label:"💻 JavaScript勉強"},
+  {id:20,month:6,deadline:"6月中", cat:"じゅんさん",urgent:true,  label:"💬 じゅんさん セリフ入れ・チェック"},
+  {id:21,month:6,deadline:"日々",  cat:"勉強",      urgent:false, label:"💻 JavaScript勉強"},
+  {id:22,month:6,deadline:"余裕で",cat:"趣味",      urgent:false, label:"🖼️ 趣味漫画・ローポリ"},
+  {id:30,month:7,deadline:"7月上旬",cat:"髙夢展示", urgent:true,  label:"📝 髙夢 プロット制作"},
+  {id:31,month:7,deadline:"7月上旬",cat:"✕夢展示",  urgent:true,  label:"📝 ✕夢 プロット制作"},
+  {id:32,month:7,deadline:"7月中", cat:"髙夢展示", urgent:true,  label:"🖼️ アクスタイラスト×2 制作"},
+  {id:33,month:7,deadline:"7月中", cat:"髙夢展示", urgent:true,  label:"📤 アクスタ 試し入稿"},
+  {id:34,month:7,deadline:"7月末", cat:"髙夢展示", urgent:true,  label:"✏️ 髙夢 下書き制作"},
+  {id:35,month:7,deadline:"7月末", cat:"✕夢展示",  urgent:true,  label:"✏️ ✕夢 下書き〜清書"},
+  {id:36,month:7,deadline:"7月末", cat:"✕夢展示",  urgent:true,  label:"💬 ✕夢 セリフ入れ・チェック"},
+  {id:37,month:7,deadline:"日々",  cat:"勉強",      urgent:false, label:"💻 JavaScript勉強"},
+  {id:40,month:8,deadline:"8/1-2", cat:"✕夢展示",  urgent:true,  label:"🏛️ ✕夢 展示本番（8/1 10時〜）"},
+  {id:41,month:8,deadline:"8月上旬",cat:"髙夢展示", urgent:true,  label:"✅ アクスタ 現物確認"},
+  {id:42,month:8,deadline:"8月中", cat:"髙夢展示", urgent:true,  label:"🖊️ 髙夢 清書"},
+  {id:43,month:8,deadline:"8月中", cat:"髙夢展示", urgent:true,  label:"📤 アクスタ 本入稿"},
+  {id:44,month:8,deadline:"8月末", cat:"髙夢展示", urgent:true,  label:"💬 髙夢 セリフ入れ・チェック"},
+  {id:45,month:8,deadline:"8/10〜",cat:"色彩検定",  urgent:true,  label:"📚 公式テキスト・配色カード購入"},
+  {id:46,month:8,deadline:"8月まで",cat:"購入",     urgent:false, label:"🖨️ シールプリンター購入（¥8000〜）"},
+  {id:47,month:8,deadline:"日々",  cat:"勉強",      urgent:false, label:"📖 色彩検定勉強スタート"},
+  {id:50,month:9,deadline:"9月上旬",cat:"表紙",     urgent:true,  label:"🎨 ホロガさん表紙デザイン着手"},
+  {id:51,month:9,deadline:"9/19前",cat:"髙夢展示",  urgent:true,  label:"📦 髙夢 梱包完了"},
+  {id:52,month:9,deadline:"9/19-23",cat:"LIFE",     urgent:false, label:"🗾 岡山旅行"},
+  {id:53,month:9,deadline:"9/24-25",cat:"髙夢展示", urgent:true,  label:"🏛️ 髙夢 展示会場準備（工数1.5日）"},
+  {id:54,month:9,deadline:"9/25-26",cat:"髙夢展示", urgent:true,  label:"🏛️ 髙夢 展示本番"},
+  {id:55,month:9,deadline:"日々",  cat:"勉強",      urgent:false, label:"📖 色彩検定勉強"},
+  {id:60,month:10,deadline:"〜10/1",cat:"色彩検定", urgent:true,  label:"📝 色彩検定3級 申込（忘れずに！）"},
+  {id:61,month:10,deadline:"10月末",cat:"表紙",     urgent:true,  label:"🎨 ホロガさん表紙 納品"},
+  {id:62,month:10,deadline:"10月〜",cat:"表紙",     urgent:false, label:"🎨 たこさん表紙デザイン着手"},
+  {id:63,month:10,deadline:"日々",  cat:"勉強",     urgent:false, label:"📖 色彩検定勉強（追い込み）"},
+  {id:70,month:11,deadline:"11月初",cat:"表紙",     urgent:true,  label:"🎨 たこさん表紙 納品"},
+  {id:71,month:11,deadline:"〜11/8",cat:"色彩検定", urgent:true,  label:"📖 色彩検定 最終追い込み"},
+  {id:72,month:11,deadline:"11/8",  cat:"色彩検定", urgent:true,  label:"🏆 色彩検定3級 試験本番！"},
+];
+
+const CAT_COLOR = {
+  "LIFE":"#f59e0b","あだなな":"#8b5cf6","じゅんさん":"#3b82f6",
+  "✕夢展示":"#ec4899","髙夢展示":"#22c55e","表紙":"#f97316",
+  "色彩検定":"#0ea5e9","勉強":"#a78bfa","趣味":"#fb7185","購入":"#c084fc",
+};
+
+export default function App() {
+  const [done, setDone] = useState({});
+  const [openMonth, setOpenMonth] = useState(4);
+
+  const toggle = (id) => setDone(p => ({...p,[id]:!p[id]}));
+
+  const total = tasks.length;
+  const doneCount = Object.values(done).filter(Boolean).length;
+  const pct = Math.round((doneCount/total)*100);
+
+  return (
+    <div style={{fontFamily:"'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif",background:"#f8f7ff",minHeight:"100vh",padding:"20px 14px"}}>
+      <div style={{maxWidth:680,margin:"0 auto"}}>
+        <h1 style={{fontSize:20,fontWeight:900,color:"#312e81",margin:0,letterSpacing:1}}>📋 2026 進行管理</h1>
+        <p style={{fontSize:11,color:"#94a3b8",margin:"4px 0 12px"}}>平日帰宅後 19:15〜21:15 の2時間を活用</p>
+        <div style={{background:"#ede9fe",borderRadius:10,padding:"10px 14px",marginBottom:20}}>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:"#6d28d9",marginBottom:6}}>
+            <span>全体進捗</span><span style={{fontWeight:700}}>{doneCount}/{total}（{pct}%）</span>
+          </div>
+          <div style={{height:7,background:"#ddd6fe",borderRadius:99}}>
+            <div style={{height:7,width:`${pct}%`,background:"linear-gradient(90deg,#7c3aed,#a78bfa)",borderRadius:99,transition:"width 0.3s"}}/>
+          </div>
+        </div>
+
+        {MONTHS.map(m=>{
+          const mTasks=tasks.filter(t=>t.month===m);
+          const mDone=mTasks.filter(t=>done[t.id]).length;
+          const isOpen=openMonth===m;
+          const hasUrgent=mTasks.some(t=>t.urgent&&!done[t.id]);
+          return(
+            <div key={m} style={{marginBottom:12,background:"#fff",borderRadius:14,border:`1.5px solid ${isOpen?"#8b5cf6":"#e2e8f0"}`,overflow:"hidden",boxShadow:isOpen?"0 2px 16px #8b5cf620":"none",transition:"box-shadow 0.2s"}}>
+              <button onClick={()=>setOpenMonth(isOpen?null:m)}
+                style={{width:"100%",display:"flex",alignItems:"center",padding:"13px 16px",background:"none",border:"none",cursor:"pointer",gap:10,textAlign:"left"}}>
+                <span style={{fontSize:16,fontWeight:900,color:"#312e81",minWidth:36}}>{MONTH_LABEL[m]}</span>
+                {hasUrgent&&<span style={{fontSize:10,background:"#fef2f2",color:"#dc2626",border:"1px solid #fca5a5",borderRadius:99,padding:"1px 8px",fontWeight:700}}>要対応</span>}
+                <span style={{marginLeft:"auto",fontSize:12,color:"#64748b"}}>{mDone}/{mTasks.length}</span>
+                <span style={{fontSize:14,color:"#94a3b8",display:"inline-block",transform:isOpen?"rotate(180deg)":"none",transition:"transform 0.2s"}}>▼</span>
+              </button>
+              {isOpen&&(
+                <div style={{borderTop:"1px solid #f1f0ff",padding:"0 14px 14px"}}>
+                  <div style={{background:"#f5f3ff",borderRadius:8,padding:"10px 12px",margin:"12px 0",fontSize:12,color:"#4c1d95",lineHeight:1.7}}>
+                    {MONTH_ADVICE[m]}
+                  </div>
+                  <div style={{display:"flex",flexDirection:"column",gap:7}}>
+                    {mTasks.map(t=>{
+                      const isDone=!!done[t.id];
+                      const c=CAT_COLOR[t.cat]||"#94a3b8";
+                      return(
+                        <div key={t.id} onClick={()=>toggle(t.id)}
+                          style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderRadius:10,background:isDone?"#f9fafb":"#fafaf8",border:`1px solid ${isDone?"#e2e8f0":c+"44"}`,cursor:"pointer",opacity:isDone?0.5:1,transition:"opacity 0.2s"}}>
+                          <div style={{width:20,height:20,borderRadius:6,border:`2px solid ${c}`,background:isDone?c:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                            {isDone&&<span style={{color:"#fff",fontSize:12}}>✓</span>}
+                          </div>
+                          <div style={{flex:1,fontSize:13,fontWeight:isDone?400:600,color:isDone?"#94a3b8":"#1e1b4b",textDecoration:isDone?"line-through":"none"}}>{t.label}</div>
+                          <div style={{fontSize:11,color:t.urgent&&!isDone?"#dc2626":"#94a3b8",fontWeight:t.urgent?700:400,whiteSpace:"nowrap",flexShrink:0}}>{t.deadline}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <p style={{textAlign:"center",fontSize:11,color:"#cbd5e1",marginTop:20}}>タップで完了チェック ✓</p>
+      </div>
+    </div>
+);
+}
